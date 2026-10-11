@@ -195,9 +195,7 @@ async function loadSpoolmanStatus() {
     spoolmanActive = !!status?.spoolman_connected;
     spoolmanUrl = config?.config?.spoolman?.server || null;
 
-    const rawForceGeneric =
-        config?.config?.spoollink?.force_generic_vendor;
-
+    const rawForceGeneric = config?.config?.spoollink?.force_generic_vendor;
     forceGenericVendor =
         rawForceGeneric === true ||
         String(rawForceGeneric).toLowerCase() === 'true';
@@ -509,7 +507,7 @@ function createChannelCard(channel) {
 
     const displayCh = channel.channel + 1;
     const { present, filament_exists: filamentExists, official: isOfficial,
-            empty: isEmpty, malformed: isMalformed, filament, card_type, uid,
+            malformed: isMalformed, filament, card_type, uid,
             spool_id: spoolId, mismatch, display_vendor: displayVendor,
             ptc_sources: ptcSources } = channel;
     const hasUid = uid.length > 0;
