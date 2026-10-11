@@ -9,12 +9,6 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches:
-      - develop
-    paths-ignore:
-      - '*.md'
-      - .github/workflows/*.yaml
   pull_request:
   workflow_dispatch:
 
@@ -101,13 +95,6 @@ jobs:
         restore-keys: |
           downloads-${{ runner.os }}-${{ runner.arch }}-
 
-    - name: Set GIT_VERSION (for branch)
-      shell: bash
-      if: github.event_name == 'push'
-      run: |
-        nextVer=$(./scripts/next_version.sh paxx12 test-branch-${{ github.ref_name }})
-        echo "GIT_VERSION=${nextVer//v/}" | tee -a $GITHUB_ENV
-
     - name: Set GIT_VERSION (for Pull Request)
       shell: bash
       if: github.event_name == 'pull_request'
@@ -126,6 +113,14 @@ jobs:
         name: extended-build
         path: U1_extended_*_upgrade.bin
 
+    - name: Build with Extended Fluidd + AFC firmware (experimental)
+      run: ./dev.sh make build PROFILE=extended-afc OUTPUT_FILE=U1_extended-afc_${{ env.GIT_VERSION }}_upgrade.bin
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: extended-afc-build
+        path: U1_extended-afc_*_upgrade.bin
+
     - name: Save PR info
       if: github.event_name == 'pull_request'
       run: |
@@ -138,6 +133,7 @@ jobs:
         echo "${{ env.JOB_START }}" > pr-info/job_start
         echo "$(date +%s)" > pr-info/job_end
         echo extended-build >> pr-info/artifacts
+        echo extended-afc-build >> pr-info/artifacts
 
     - name: Upload PR info
       if: github.event_name == 'pull_request'
