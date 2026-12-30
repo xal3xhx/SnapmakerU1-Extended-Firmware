@@ -13,6 +13,10 @@ case "$1" in
       rm -rf /var/db/dhcpcd
       ln -s /oem/dhcpcd /var/db/dhcpcd
     fi
+    # `/etc` is reset on every boot, so local dhcpcd options live in `/oem`
+    if [ -f /oem/dhcpcd/local.conf ] && ! grep -q '^# local.conf$' /etc/dhcpcd.conf; then
+      { echo; echo '# local.conf'; cat /oem/dhcpcd/local.conf; } >> /etc/dhcpcd.conf
+    fi
     ;;
   stop|restart|status)
     ;;
